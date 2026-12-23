@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Afronex — Trade Across Africa</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <nav class="nav">
+      <div class="brand" onclick="showView('market')">
+        <span>Afronex</span>
+        <span class="brand-badge">Trade Across Africa</span>
+      </div>
+      <div class="nav-links">
+        <button class="btn btn-outline" onclick="showView('market')">Marketplace</button>
+        <button class="btn btn-outline" onclick="showView('businesses')">Businesses</button>
+        <button class="btn btn-outline" onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
+        <span id="authNavArea"></span>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- MARKETPLACE -->
+    <section id="view-market">
+      <div class="hero">
+        <div>
+          <h1>Trade Across Africa</h1>
+          <p>Products, cars, motorbikes, houses, and bookable services across all 54 African countries. Vendors set prices in USD ($) or GHS (₵).</p>
+          <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search cars, motorbikes, houses, products, plumbing..." oninput="renderMarketplace()" />
+            <select id="countryFilter" onchange="renderMarketplace()">
+              <option value="ALL">All African Countries</option>
+              <option>Algeria</option><option>Angola</option><option>Benin</option><option>Botswana</option>
+              <option>Burkina Faso</option><option>Burundi</option><option>Cabo Verde</option><option>Cameroon</option>
+              <option>Central African Republic</option><option>Chad</option><option>Comoros</option>
+              <option>Congo (Republic of the)</option><option>Congo (Democratic Republic of the)</option>
+              <option>Côte d'Ivoire</option><option>Djibouti</option><option>Egypt</option><option>Equatorial Guinea</option>
+              <option>Eritrea</option><option>Eswatini</option><option>Ethiopia</option><option>Gabon</option>
+              <option>Gambia</option><option>Ghana</option><option>Guinea</option><option>Guinea-Bissau</option>
+              <option>Kenya</option><option>Lesotho</option><option>Liberia</option><option>Libya</option>
+              <option>Madagascar</option><option>Malawi</option><option>Mali</option><option>Mauritania</option>
+              <option>Mauritius</option><option>Morocco</option><option>Mozambique</option><option>Namibia</option>
+              <option>Niger</option><option>Nigeria</option><option>Rwanda</option><option>São Tomé and Príncipe</option>
+              <option>Senegal</option><option>Seychelles</option><option>Sierra Leone</option><option>Somalia</option>
+              <option>South Africa</option><option>South Sudan</option><option>Sudan</option><option>Tanzania</option>
+              <option>Togo</option><option>Tunisia</option><option>Uganda</option><option>Zambia</option><option>Zimbabwe</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-accent" onclick="openAuthModal('register')">Register Business</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" id="tab-all" onclick="setMarketFilter('ALL')">All</button>
+        <button class="tab" id="tab-product" onclick="setMarketFilter('product')">Products</button>
+        <button class="tab" id="tab-vehicle" onclick="setMarketFilter('vehicle')">Cars &amp; Motorbikes</button>
+        <button class="tab" id="tab-property" onclick="setMarketFilter('property')">Houses</button>
+        <button class="tab" id="tab-service" onclick="setMarketFilter('service')">Services</button>
+      </div>
+
+      <div id="marketGrid" class="grid"></div>
+    </section>
+
+    <!-- BUSINESSES -->
+    <section id="view-businesses" class="hidden">
+      <div class="flex-between mb-16">
+        <div>
+          <h2 class="section-title">Multi-Vendor Business Directory</h2>
+          <p class="meta">Shops, auto &amp; motorbike dealers, real estate agencies, and service companies.</p>
+        </div>
+        <button class="btn btn-accent" onclick="openAuthModal('register')">Register Business</button>
+      </div>
+      <div id="businessDirectoryGrid" class="grid"></div>
+    </section>
+
+    <!-- BUYER -->
+    <section id="view-buyer" class="hidden">
+      <h2 class="section-title">My Buyer History</h2>
+      <div class="panel"><h3>Orders &amp; Enquiries</h3><div class="table-wrap" id="buyerOrdersTable"></div></div>
+      <div class="panel"><h3>Bookings</h3><div class="table-wrap" id="buyerBookingsTable"></div></div>
+    </section>
+
+    <!-- VENDOR -->
+    <section id="view-vendor" class="hidden">
+      <h2 class="section-title">Vendor, Auto Dealer &amp; Property Dashboard</h2>
+      <p class="meta mb-16" id="vendorStoreSubtitle"></p>
+      <div class="stats" id="vendorStats"></div>
+
+      <div class="panel">
+        <h3 class="mb-12">Publish Listing</h3>
+        <form class="form-grid" onsubmit="handleAddListing(event, 'product')">
+          <div>
+            <label>Type</label>
+            <select id="pType">
+              <option value="product">Market Product</option>
+              <option value="vehicle">Car / Motorbike</option>
+              <option value="property">House / Real Estate</option>
+            </select>
+          </div>
+          <div><label>Name</label><input type="text" id="pName" required /></div>
+          <div><label>Category</label><input type="text" id="pCategory" required /></div>
+          <div>
+            <label>Currency</label>
+            <select id="pCurrency">
+              <option value="USD">USD ($)</option>
+              <option value="GHS">GHS (₵)</option>
+            </select>
+          </div>
+          <div><label>Price</label><input type="number" id="pPrice" min="0.01" step="0.01" required /></div>
+          <div><label>Stock</label><input type="number" id="pStock" min="1" value="1" required /></div>
+          <div>
+            <label>Country</label>
+            <select id="pCountry">
+              <option>Algeria</option><option>Angola</option><option>Benin</option><option>Botswana</option>
+              <option>Burkina Faso</option><option>Burundi</option><option>Cabo Verde</option><option>Cameroon</option>
+              <option>Central African Republic</option><option>Chad</option><option>Comoros</option>
+              <option>Congo (Republic of the)</option><option>Congo (Democratic Republic of the)</option>
+              <option>Côte d'Ivoire</option><option>Djibouti</option><option>Egypt</option><option>Equatorial Guinea</option>
+              <option>Eritrea</option><option>Eswatini</option><option>Ethiopia</option><option>Gabon</option>
+              <option>Gambia</option><option selected>Ghana</option><option>Guinea</option><option>Guinea-Bissau</option>
+              <option>Kenya</option><option>Lesotho</option><option>Liberia</option><option>Libya</option>
+              <option>Madagascar</option><option>Malawi</option><option>Mali</option><option>Mauritania</option>
+              <option>Mauritius</option><option>Morocco</option><option>Mozambique</option><option>Namibia</option>
+              <option>Niger</option><option>Nigeria</option><option>Rwanda</option><option>São Tomé and Príncipe</option>
+              <option>Senegal</option><option>Seychelles</option><option>Sierra Leone</option><option>Somalia</option>
+              <option>South Africa</option><option>South Sudan</option><option>Sudan</option><option>Tanzania</option>
+              <option>Togo</option><option>Tunisia</option><option>Uganda</option><option>Zambia</option><option>Zimbabwe</option>
+            </select>
+          </div>
+          <div class="full-span"><label>Description</label><textarea id="pDesc" rows="2" required></textarea></div>
+          <div><button type="submit" class="btn btn-primary">Publish</button></div>
+        </form>
+      </div>
+
+      <div class="panel"><h3>My Listings</h3><div class="table-wrap" id="vendorListingsTable"></div></div>
+      <div class="panel"><h3>Orders</h3><div class="table-wrap" id="vendorOrdersTable"></div></div>
+    </section>
+
+    <!-- COMPANY -->
+    <section id="view-company" class="hidden">
+      <h2 class="section-title">Company &amp; Service Dashboard</h2>
+      <p class="meta mb-16" id="companySubtitle"></p>
+      <div class="stats" id="companyStats"></div>
+
+      <div class="panel">
+        <h3 class="mb-12">Add Bookable Service</h3>
+        <form class="form-grid" onsubmit="handleAddListing(event, 'service')">
+          <div><label>Title</label><input type="text" id="sName" required /></div>
+          <div><label>Sector</label><input type="text" id="sCategory" required /></div>
+          <div><label>Area / City</label><input type="text" id="sArea" required /></div>
+          <div>
+            <label>Country</label>
+            <select id="sCountry">
+              <option>Algeria</option><option>Angola</option><option>Benin</option><option>Botswana</option>
+              <option>Burkina Faso</option><option>Burundi</option><option>Cabo Verde</option><option>Cameroon</option>
+              <option>Central African Republic</option><option>Chad</option><option>Comoros</option>
+              <option>Congo (Republic of the)</option><option>Congo (Democratic Republic of the)</option>
+              <option>Côte d'Ivoire</option><option>Djibouti</option><option>Egypt</option><option>Equatorial Guinea</option>
+              <option>Eritrea</option><option>Eswatini</option><option>Ethiopia</option><option>Gabon</option>
+              <option>Gambia</option><option selected>Ghana</option><option>Guinea</option><option>Guinea-Bissau</option>
+              <option>Kenya</option><option>Lesotho</option><option>Liberia</option><option>Libya</option>
+              <option>Madagascar</option><option>Malawi</option><option>Mali</option><option>Mauritania</option>
+              <option>Mauritius</option><option>Morocco</option><option>Mozambique</option><option>Namibia</option>
+              <option>Niger</option><option>Nigeria</option><option>Rwanda</option><option>São Tomé and Príncipe</option>
+              <option>Senegal</option><option>Seychelles</option><option>Sierra Leone</option><option>Somalia</option>
+              <option>South Africa</option><option>South Sudan</option><option>Sudan</option><option>Tanzania</option>
+              <option>Togo</option><option>Tunisia</option><option>Uganda</option><option>Zambia</option><option>Zimbabwe</option>
+            </select>
+          </div>
+          <div class="full-span"><label>Scope</label><textarea id="sDesc" rows="2" required></textarea></div>
+          <div><button type="submit" class="btn btn-accent">Publish Service</button></div>
+        </form>
+      </div>
+
+      <div class="panel"><h3>My Services</h3><div class="table-wrap" id="companyListingsTable"></div></div>
+      <div class="panel"><h3>Bookings</h3><div class="table-wrap" id="companyBookingsTable"></div></div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="view-admin" class="hidden">
+      <h2 class="section-title">Afronex Admin Panel</h2>
+      <div class="stats" id="adminStats"></div>
+      <div class="panel"><h3>Businesses</h3><div class="table-wrap" id="adminUsersTable"></div></div>
+      <div class="panel"><h3>Audit History</h3><div class="table-wrap" id="adminHistoryTable"></div></div>
+    </section>
+  </main>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="authTitle">Login to Afronex</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('authModal')">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" id="authTabLogin" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="tab" id="authTabRegister" onclick="switchAuthTab('register')">Register</button>
+      </div>
+      <form id="loginForm" class="stack-form" onsubmit="handleLogin(event)">
+        <div><label>Email</label><input type="email" id="loginEmail" required /></div>
+        <div><label>Password</label><input type="password" id="loginPass" required /></div>
+        <button type="submit" class="btn btn-primary">Sign In</button>
+        <p class="meta">Demo Admin: <b>admin@afronex.africa</b> / admin123</p>
+      </form>
+      <form id="registerForm" class="stack-form hidden" onsubmit="handleRegister(event)">
+        <div>
+          <label>Role</label>
+          <select id="regRole" onchange="toggleBusinessField()">
+            <option value="buyer">Buyer</option>
+            <option value="vendor">Shop / Auto &amp; Moto / Property Vendor</option>
+            <option value="company">Service Company</option>
+          </select>
+        </div>
+        <div><label>Full Name</label><input type="text" id="regName" required /></div>
+        <div id="businessNameWrap" class="hidden"><label>Business Name</label><input type="text" id="regBusiness" /></div>
+        <div>
+          <label>Country</label>
+          <select id="regCountry">
+            <option>Algeria</option><option>Angola</option><option>Benin</option><option>Botswana</option>
+            <option>Burkina Faso</option><option>Burundi</option><option>Cabo Verde</option><option>Cameroon</option>
+            <option>Central African Republic</option><option>Chad</option><option>Comoros</option>
+            <option>Congo (Republic of the)</option><option>Congo (Democratic Republic of the)</option>
+            <option>Côte d'Ivoire</option><option>Djibouti</option><option>Egypt</option><option>Equatorial Guinea</option>
+            <option>Eritrea</option><option>Eswatini</option><option>Ethiopia</option><option>Gabon</option>
+            <option>Gambia</option><option selected>Ghana</option><option>Guinea</option><option>Guinea-Bissau</option>
+            <option>Kenya</option><option>Lesotho</option><option>Liberia</option><option>Libya</option>
+            <option>Madagascar</option><option>Malawi</option><option>Mali</option><option>Mauritania</option>
+            <option>Mauritius</option><option>Morocco</option><option>Mozambique</option><option>Namibia</option>
+            <option>Niger</option><option>Nigeria</option><option>Rwanda</option><option>São Tomé and Príncipe</option>
+            <option>Senegal</option><option>Seychelles</option><option>Sierra Leone</option><option>Somalia</option>
+            <option>South Africa</option><option>South Sudan</option><option>Sudan</option><option>Tanzania</option>
+            <option>Togo</option><option>Tunisia</option><option>Uganda</option><option>Zambia</option><option>Zimbabwe</option>
+          </select>
+        </div>
+        <div><label>Email</label><input type="email" id="regEmail" required /></div>
+        <div><label>Password</label><input type="password" id="regPass" minlength="4" required /></div>
+        <button type="submit" class="btn btn-primary">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CART MODAL -->
+  <div id="cartModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Cart</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('cartModal')">✕</button>
+      </div>
+      <div id="cartItems"></div>
+      <div class="cart-footer">
+        <span class="meta">Prices in USD ($) or GHS (₵).</span>
+        <button class="btn btn-primary" onclick="checkoutCart()">Submit Request</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOKING MODAL -->
+  <div id="bookingModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Book Service / Viewing</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('bookingModal')">✕</button>
+      </div>
+      <form class="stack-form" onsubmit="confirmBooking(event)">
+        <p id="bookingServiceName" class="bold"></p>
+        <input type="hidden" id="bookingServiceId" />
+        <div><label>Date</label><input type="date" id="bookingDate" required /></div>
+        <div><label>Notes</label><textarea id="bookingNotes" rows="3" required></textarea></div>
+        <button type="submit" class="btn btn-accent">Confirm Booking</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- AI WIDGET -->
+  <button class="ai-fab" onclick="toggleAI()">✨ Afronex AI</button>
+  <div id="aiBox" class="ai-box hidden">
+    <div class="ai-head">
+      <span>Afronex AI</span>
+      <button class="btn btn-sm ai-close" onclick="toggleAI()">✕</button>
+    </div>
+    <div class="ai-msgs" id="aiMsgs">
+      <div class="msg bot">Hi! Ask about cars, motorbikes, houses, products, plumbing, or business registration.</div>
+    </div>
+    <form class="ai-input" onsubmit="sendAIMessage(event)">
+      <input type="text" id="aiText" placeholder="Ask..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary btn-sm">Send</button>
+    </form>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <footer class="site-footer">
+    <div class="footer-contact">
+      <strong>Contact Afronex Support</strong>
+      <div class="footer-links">
+        <a href="https://wa.me/233594312479" target="_blank" rel="noopener">WhatsApp: 0594312479</a>
+        <a href="mailto:Wemotidam@gmail.com">Email: Wemotidam@gmail.com</a>
+        <span>TikTok: <b>FC Barcelona Global</b></span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="resetDemoState()">Reset Demo Data</button>
+      </div>
+    </div>
+    <p>&copy; 2026 Afronex — Trade Across Africa.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
